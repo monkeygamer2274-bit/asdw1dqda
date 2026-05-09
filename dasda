@@ -2524,3 +2524,54 @@ end)
 
 waitForCharacter()
 refreshActive()
+
+Killer:AddSwitch("Auto Punch", function(state)
+
+	_G.fastHitActive = state
+
+	if not state then
+
+		pcall(function()
+
+			local char = LocalPlayer.Character
+			local backpack = LocalPlayer:FindFirstChild("Backpack")
+
+			if char and backpack then
+
+				local punch = char:FindFirstChild("Punch")
+
+				if punch then
+					punch.Parent = backpack
+				end
+			end
+		end)
+	end
+end)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = game:GetService("Players").LocalPlayer
+local changeSpeedSizeRemote = ReplicatedStorage.rEvents.changeSpeedSizeRemote
+
+local comboActive = false
+local eggLoop, characterAddedConn
+
+local function ensureEggEquipped()
+    if not comboActive or not player.Character then return end
+    
+    local eggsInHand = 0
+    for _, item in ipairs(player.Character:GetChildren()) do
+        if item.Name == "Protein Egg" then
+            eggsInHand += 1
+            if eggsInHand > 1 then
+                item.Parent = player.Backpack
+            end
+        end
+    end
+    
+    if eggsInHand == 0 then
+        local egg = player.Backpack:FindFirstChild("Protein Egg")
+        if egg then
+            egg.Parent = player.Character
+        end
+    end
+end
